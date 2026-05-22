@@ -1,0 +1,44 @@
+# --- Scaffolding federal (privado, no publicar) ---
+claude-*.md
+memoria-*.md
+bitacora-*.md
+contexto-*/
+
+# --- Secretos: NUNCA al repo ---
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+token*.json
+client_secret*.json
+service-account*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Node (por si en el futuro) ---
+node_modules/
+dist/
+build/
+.next/
+
+# --- Sistema operativo ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Editores ---
+.vscode/
+.idea/
+*.swp
+*.swo
