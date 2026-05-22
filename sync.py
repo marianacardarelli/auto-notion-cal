@@ -84,8 +84,25 @@ def event_end(event):
     return end.get("dateTime", end.get("date"))
 
 
-def create_notion_page(notion, event):
-    """Crea una pagina en la BBDD de Notion para el evento.
+def get_data_source_id(notion, database_id):
+    """Resuelve el data_source_id a partir del database_id.
+
+    Desde 2025 Notion usa el modelo de data sources: una database puede contener
+    una o varias data sources, y las paginas se crean sobre la data source, no
+    sobre la database directamente. Para BBDD simples siempre hay una sola.
+    """
+    db = notion.databases.retrieve(database_id=database_id)
+    data_sources = db.get("data_sources", [])
+    if not data_sources:
+        raise RuntimeError(
+            f"La BBDD {database_id} no tiene data sources. "
+            f"Comprueba que la integracion tiene acceso a ella."
+        )
+    return data_sources[0]["id"]
+
+
+def create_notion_page(notion, data_source_id, event):
+    """Crea una pagina en la data source de Notion para el evento.
 
     NOTA: el esquema de la BBDD que esperamos es:
         - Titulo (title)         -> nombre del evento
@@ -107,7 +124,7 @@ def create_notion_page(notion, event):
             "rich_text": [{"text": {"content": event["id"]}}],
         },
     }
-    notion.pages.create(parent={"database_id": NOTION_DATABASE_ID}, properties=properties)
+    notion.pages.create(parent={"data_source_id": data_source_id}, properties=properties)
 
 
 def main():
@@ -122,10 +139,11 @@ def main():
         return
 
     notion = NotionClient(auth=NOTION_TOKEN)
+    data_source_id = get_data_source_id(notion, NOTION_DATABASE_ID)
     for event in events:
         title = event.get("summary", "(sin titulo)")
         print(f"  -> Notion: {title}")
-        create_notion_page(notion, event)
+        create_notion_page(notion, data_source_id, event)
 
     print("Listo.")
 
