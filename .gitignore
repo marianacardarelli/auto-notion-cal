@@ -7,6 +7,8 @@ contexto-*/
 # --- Secretos: NUNCA al repo ---
 .env
 .env.*
+# excepcion: la plantilla SI se versiona
+!.env.example
 *.key
 *.pem
 credentials*.json
